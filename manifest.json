@@ -1,0 +1,16 @@
+{
+  "name": "智豬賽局策略台",
+  "short_name": "智豬賽局",
+  "description": "智豬賽局：市場教育、研發、廣告該自己出錢還是搭便車？算收益矩陣與均衡，給大小廠改變賽局的策略",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2EADB",
+  "theme_color": "#3B2A1E",
+  "lang": "zh-TW",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
