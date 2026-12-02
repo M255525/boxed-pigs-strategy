@@ -56,6 +56,9 @@ try:
         # ---------- 主功能 ----------
         ok('預設是經典智豬結構', '大豬按、小豬等' in pg.inner_text('#result'), pg.inner_text('#result'))
         ok('豬圈有兩隻豬', pg.locator('#pigBig').count() == 1 and pg.locator('#pigSmall').count() == 1)
+        pg.wait_for_timeout(1500)
+        ok('3D 豬圈載入（Three.js）', pg.evaluate("!!window.PEN3D && !!document.querySelector('#pen.has3d .pen3d canvas')"))
+        ok('3D 標籤顯示名字', '大豬' in pg.inner_text('.p3-tag.big'))
         ok('大豬在踏板', 'press' in (pg.get_attribute('#pigBig', 'class') or ''))
         q = pg.locator('[data-f=V]'); q.fill(''); q.type('120')
         ok('輸入時焦點還在', pg.evaluate("document.activeElement.dataset.f") == 'V')

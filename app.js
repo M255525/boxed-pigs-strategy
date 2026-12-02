@@ -74,25 +74,53 @@ function gameHTML(){
 }
 
 /* ---------- 豬圈：程式自繪 ---------- */
-function pigSVG(id, s, fill){
-  return '<g id="' + id + '" class="pig"><g class="bob"><g transform="scale(' + s + ')">' +
-    '<path d="M-38 6 q-14 -6 -10 -16 q4 -8 10 0" fill="none" stroke="#B5626A" stroke-width="3" stroke-linecap="round"/>' +
-    '<rect x="-26" y="14" width="8" height="18" rx="3" fill="#C9737B"/><rect x="14" y="14" width="8" height="18" rx="3" fill="#C9737B"/>' +
-    '<ellipse cx="0" cy="0" rx="40" ry="26" fill="' + fill + '" stroke="#B5626A" stroke-width="2"/>' +
-    '<circle cx="36" cy="-10" r="18" fill="' + fill + '" stroke="#B5626A" stroke-width="2"/>' +
-    '<path d="M26 -26 l6 -12 l8 10 z" fill="#E59AA2" stroke="#B5626A" stroke-width="1.5"/>' +
-    '<ellipse cx="50" cy="-6" rx="8" ry="6" fill="#E59AA2" stroke="#B5626A" stroke-width="1.5"/><circle cx="48" cy="-6" r="1.4" fill="#7A3A40"/><circle cx="52.5" cy="-6" r="1.4" fill="#7A3A40"/>' +
-    '<circle cx="38" cy="-14" r="2.4" fill="#3A2A20"/></g></g></g>';
+// 豬：程式自繪（朝右）。big＝壯碩的成豬；small＝小豬（頭大、身體圓、背上一塊斑）
+function pigSVG(id, s, kind){
+  var big = kind === 'big', g = big ? 'gBig' : 'gSmall', ln = big ? '#B0566A' : '#C26A7A', dk = big ? '#D98793' : '#E79AA6';
+  var hx = big ? 40 : 34, hy = big ? -8 : -12, hr = big ? 19 : 21;
+  var leg = function(x, far){ return '<g' + (far ? ' opacity=".85"' : '') + '><rect x="' + x + '" y="12" width="' + (big ? 10 : 9) + '" height="' + (big ? 20 : 18) + '" rx="4" fill="' + (far ? dk : 'url(#' + g + ')') + '" stroke="' + ln + '" stroke-width="1.6"/>' +
+    '<path d="M' + x + ' ' + (big ? 28 : 26) + ' h' + (big ? 10 : 9) + ' v3 a3 3 0 0 1 -3 3 h-' + (big ? 4 : 3) + ' a3 3 0 0 1 -3 -3z" fill="#8A4A52"/></g>'; };
+  var body = big ? 'M-44 2 C-46 -22 -20 -30 6 -29 C32 -28 46 -16 46 2 C46 21 26 29 0 29 C-27 29 -44 22 -44 2Z'
+                 : 'M-34 4 C-36 -16 -16 -24 4 -24 C24 -24 34 -12 34 4 C34 20 18 26 0 26 C-20 26 -34 20 -34 4Z';
+  var tx = big ? -44 : -34;
+  return '<g id="' + id + '" class="pig"><ellipse class="shadow" cx="' + (4 * s) + '" cy="' + (34 * s) + '" rx="' + (46 * s) + '" ry="' + (6 * s) + '" fill="#5C3A1E" opacity=".18"/><g class="bob"><g transform="scale(' + s + ')">' +
+    // 捲尾巴
+    '<path d="M' + tx + ' -2 c-9 -3 -15 4 -10 9 c5 4 11 -2 6 -7 c-3 -3 -8 -1 -9 2" fill="none" stroke="' + ln + '" stroke-width="3" stroke-linecap="round"/>' +
+    // 遠側兩條腿在身體後面
+    leg(big ? -30 : -24, true) + leg(big ? 18 : 12, true) +
+    '<path d="' + body + '" fill="url(#' + g + ')" stroke="' + ln + '" stroke-width="2"/>' +
+    // 背上高光、肚子陰影
+    '<ellipse cx="' + (big ? -6 : -4) + '" cy="' + (big ? -18 : -15) + '" rx="' + (big ? 24 : 16) + '" ry="5" fill="#fff" opacity=".38"/>' +
+    '<path d="' + (big ? 'M-30 20 Q0 32 30 20' : 'M-22 18 Q0 28 22 18') + '" fill="none" stroke="' + ln + '" stroke-width="1.4" opacity=".35"/>' +
+    (big ? '' : '<path d="M-20 -14 q8 -8 16 -2 q4 8 -6 10 q-12 2 -10 -8z" fill="#C98A6B" opacity=".55"/>') +
+    // 近側兩條腿
+    leg(big ? -22 : -16, false) + leg(big ? 26 : 20, false) +
+    // 頭
+    '<g class="head">' +
+    '<path d="M' + (hx - 12) + ' ' + (hy - 14) + ' l-1 -' + (big ? 14 : 16) + ' l13 9 z" fill="' + dk + '" stroke="' + ln + '" stroke-width="1.5"/>' +
+    '<circle cx="' + hx + '" cy="' + hy + '" r="' + hr + '" fill="url(#' + g + ')" stroke="' + ln + '" stroke-width="2"/>' +
+    '<path d="M' + (hx - 2) + ' ' + (hy - 16) + ' q6 -' + (big ? 16 : 18) + ' 16 -4 q-6 4 -8 10 z" fill="url(#' + g + ')" stroke="' + ln + '" stroke-width="1.5"/>' +
+    '<path d="M' + (hx + 1) + ' ' + (hy - 15) + ' q5 -9 10 -3" fill="none" stroke="#E47E8E" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<ellipse cx="' + (hx + 6) + '" cy="' + (hy + 8) + '" rx="5" ry="3" fill="#F07D90" opacity=".45"/>' +
+    '<ellipse cx="' + (hx + 2) + '" cy="' + (hy - 4) + '" rx="' + (big ? 2.6 : 3.4) + '" ry="' + (big ? 3 : 4) + '" fill="#2E1F18"/><circle cx="' + (hx + 3) + '" cy="' + (hy - 5.5) + '" r="1.1" fill="#fff"/>' +
+    (big ? '<path d="M' + (hx - 3) + ' ' + (hy - 10) + ' q5 -3 9 0" fill="none" stroke="#7A3A40" stroke-width="1.4" stroke-linecap="round"/>' : '') +
+    '<ellipse cx="' + (hx + hr - 2) + '" cy="' + (hy + 3) + '" rx="' + (big ? 9 : 8) + '" ry="' + (big ? 7.5 : 7) + '" fill="url(#gSnout)" stroke="' + ln + '" stroke-width="1.6"/>' +
+    '<ellipse cx="' + (hx + hr - 5) + '" cy="' + (hy + 3) + '" rx="1.5" ry="2.4" fill="#7A3A40"/><ellipse cx="' + (hx + hr + 1) + '" cy="' + (hy + 3) + '" rx="1.5" ry="2.4" fill="#7A3A40"/>' +
+    '<path d="M' + (hx + 4) + ' ' + (hy + 12) + ' q4 3 8 0" fill="none" stroke="#7A3A40" stroke-width="1.4" stroke-linecap="round"/>' +
+    '</g></g></g></g>';
 }
 function penHTML(){
   var plank = '';
   for(var i = 0; i < 9; i++) plank += '<rect x="' + (i * 64) + '" y="0" width="60" height="22" rx="3" fill="#8A5A34" stroke="#5C3A1E"/>';
   return '<svg viewBox="0 0 560 210" role="img" aria-label="豬圈示意：左邊是踏板，右邊是食槽">' +
+    '<defs><radialGradient id="gBig" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#FFD9DD"/><stop offset=".6" stop-color="#F4B1BA"/><stop offset="1" stop-color="#E4919E"/></radialGradient>' +
+    '<radialGradient id="gSmall" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#FFEAEC"/><stop offset=".6" stop-color="#F9C6CD"/><stop offset="1" stop-color="#EDA5B0"/></radialGradient>' +
+    '<radialGradient id="gSnout" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FBC3CB"/><stop offset="1" stop-color="#E68A99"/></radialGradient></defs>' +
     '<rect x="0" y="0" width="560" height="210" fill="#E9D8A6"/><path d="M0 150 Q140 135 280 150 T560 148 V210 H0Z" fill="#CDB77A" opacity=".6"/>' +
     '<g>' + plank + '</g><g transform="translate(0,188)">' + plank + '</g>' +
     '<g transform="translate(40,96)"><rect x="-14" y="-10" width="46" height="60" rx="4" fill="#7A4B2A"/><rect id="lever" x="-6" y="34" width="30" height="10" rx="2" fill="#C9732E" stroke="#5C3A1E"/><text x="9" y="68" text-anchor="middle" class="pen-t">踏板</text></g>' +
     '<g transform="translate(470,140)"><path d="M-48 0 h96 l-10 26 h-76z" fill="#6B4423" stroke="#3E2814"/><ellipse cx="0" cy="2" rx="44" ry="6" fill="#E3B04B"/><circle cx="-18" cy="-1" r="4" fill="#D9822B"/><circle cx="6" cy="-2" r="4" fill="#E59A3A"/><circle cx="22" cy="0" r="3.5" fill="#C96F28"/><text x="52" y="22" text-anchor="start" class="pen-t">食槽</text></g>' +
-    pigSVG('pigBig', 1.25, '#F2B8BE') + pigSVG('pigSmall', .7, '#F7CDD2') +
+    pigSVG('pigBig', 1.25, 'big') + pigSVG('pigSmall', .78, 'small') +
     '<text id="tagBig" class="pig-tag" text-anchor="middle"></text><text id="tagSmall" class="pig-tag" text-anchor="middle"></text></svg>';
 }
 // 依結局把兩隻豬放到踏板或食槽旁
@@ -101,14 +129,18 @@ function placePigs(a){
   var bigAt = c ? c[0] : '?', smallAt = c ? c[1] : '?';
   function pos(at, big){ return at === 'P' ? (big ? 120 : 110) : at === 'W' ? (big ? 360 : 400) : 250; }
   var bx = pos(bigAt, true), sx = pos(smallAt, false);
-  if(bigAt === smallAt && bigAt !== '?'){ bx -= 30; sx += 70; }
+  if(bigAt === 'P' && smallAt === 'P'){ bx = 135; sx = 262; }
+  else if(bigAt === 'W' && smallAt === 'W'){ bx = 300; sx = 405; }
   var gb = $('pigBig'), gs = $('pigSmall'); if(!gb) return;
   gb.style.transform = 'translate(' + bx + 'px,128px)'; gs.style.transform = 'translate(' + sx + 'px,150px)';
   gb.classList.toggle('press', bigAt === 'P'); gs.classList.toggle('press', smallAt === 'P');
+  gb.classList.toggle('eat', bigAt === 'W'); gs.classList.toggle('eat', smallAt === 'W');
   $('lever').classList.toggle('down', bigAt === 'P' || smallAt === 'P');
   var tb = $('tagBig'), ts = $('tagSmall'), p = a.p;
   tb.setAttribute('x', bx); tb.setAttribute('y', 62); tb.textContent = '大豬・' + p.bigName + (bigAt === '?' ? '（猶豫）' : '：' + NM[bigAt]);
   ts.setAttribute('x', sx); ts.setAttribute('y', 112); ts.textContent = '小豬・' + p.smallName + (smallAt === '?' ? '（猶豫）' : '：' + NM[smallAt]);
+  // 3D 豬圈（pen3d.js 載入成功才有；失敗就留 2D）
+  if(window.PEN3D){ var pen = $('pen'); pen.classList.add('has3d'); PEN3D.attach(pen); PEN3D.update({bigAt:bigAt, smallAt:smallAt, bigName:p.bigName, smallName:p.smallName}); }
 }
 
 /* ---------- 收益矩陣 ---------- */
@@ -369,6 +401,7 @@ function initMarquee(){
 }
 
 /* ---------- 啟動 ---------- */
+window.addEventListener('pen3d-ready', function(){ refresh(); });
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window._dp = e; });
 if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(function(){});
 (function(){ if(!window.TOOL_WATERMARK) return; var w = document.createElement('div'); w.id = 'pdfWatermark'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<img alt="" src="' + window.TOOL_WATERMARK + '">'; document.body.appendChild(w); })();

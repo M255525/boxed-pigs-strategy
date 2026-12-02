@@ -118,9 +118,23 @@ body{background:var(--bg) repeating-linear-gradient(115deg,rgba(180,150,80,.08) 
 #pen{background:#E9D8A6}#pen svg{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
 .pen-t{font-size:14px;font-weight:900;fill:#4A3020}
 .pig-tag{font-size:13px;font-weight:900;fill:#33231A;paint-order:stroke;stroke:#FFF8E6;stroke-width:4px}
+#pen.has3d>svg{display:none}
+.pen3d{position:relative;background:#F6E9C8}
+.pen3d canvas{display:block;cursor:grab}
+.pen3d canvas:active{cursor:grabbing}
+.p3-tag{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-weight:900;font-size:.85rem;padding:.15rem .55rem;border-radius:.5rem;background:rgba(255,248,230,.92);border:2px solid var(--wood);color:var(--ink);box-shadow:0 2px 0 var(--wood2)}
+.p3-tag.big{border-color:var(--main);color:var(--main)}
+.p3-tag.small{border-color:var(--accent);color:#3B5E22}
+.p3-tag::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:currentColor;border-bottom:0}
+.p3-hint{position:absolute;right:.6rem;top:.5rem;font-size:.75rem;font-weight:700;color:var(--wood2);background:rgba(255,248,230,.8);padding:.1rem .5rem;border-radius:.4rem;transition:opacity .5s;pointer-events:none}
 .pig{transition:transform .9s cubic-bezier(.4,1.4,.5,1)}
 .pig.press .bob{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-5px)}}
+.pig .head{transform-box:fill-box;transform-origin:20% 80%}
+.pig.eat .head{animation:nibble .8s ease-in-out infinite alternate}
+@keyframes nibble{to{transform:rotate(9deg)}}
+.pig.press .shadow{animation:shrink .45s ease-in-out infinite alternate}
+@keyframes shrink{to{opacity:.1}}
 #lever{transition:transform .3s}#lever.down{transform:translateY(5px)}
 #tagBig,#tagSmall{transition:all .9s}
 .pen-card .result{margin:0;border-radius:0;background:var(--wood2);border-left:10px solid var(--warn)}
@@ -161,7 +175,7 @@ svg.heat rect:hover{stroke:#fff;stroke-width:2}
 .nx b{display:block;color:var(--main)}.nx span{font-size:.82rem;color:var(--sub);font-weight:500}
 .nx.ogsm{background:var(--main);border-color:var(--main)}.nx.ogsm b,.nx.ogsm span{color:#FFF1D6}
 .nx:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--wood2)}
-@media print{.card.sign{box-shadow:none}.pen-card{break-inside:avoid}.more{display:none}}
+@media print{#pen.has3d>svg{display:block!important}.pen3d{display:none!important}.card.sign{box-shadow:none}.pen-card{break-inside:avoid}.more{display:none}}
 
 @media (max-width:600px){.bar h1{font-size:1.4rem}table.mx th:first-child{width:3.6rem}td.cell .pay b{font-size:1.05rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#marqueeTrack{animation-duration:90s!important}}
@@ -189,5 +203,6 @@ svg.heat rect:hover{stroke:#fff;stroke-width:2}
 <script src="watermark.js"></script>
 <script src="ai.js"></script>
 <script src="app.js"></script>
+<script type="module" src="pen3d.js"></script>
 </body>
 </html>

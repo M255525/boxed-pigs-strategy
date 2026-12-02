@@ -21,7 +21,7 @@
 - localStorage 前綴 `bps.`：`state`（`{input,levers,guess,src}`）、`prev`、`tab`、`yKey`、`fold`、`fsize`、`warnSeen`、`marquee`。
 - 輸入只呼叫 `refresh()`，不重繪表單（焦點才不會跑掉）；欄位 change 時**只有數值真的被修正才重繪**，否則會吃掉使用者的下一次點擊。
 - 備份 JSON `app:'boxed-pigs-strategy'`。測試掛鉤 `window._tool`。
-- 畫風：牧場木板告示牌（稻草底、穀倉紅、原木頁籤、釘子）＋程式自繪 SVG 豬圈（`penHTML()`／`pigSVG()`，依結局把豬移到踏板或食槽，`style.transform` 才有過場）。圖示是 `tools/make_icons.py` 自繪豬臉。
+- 畫風：牧場木板告示牌（稻草底、穀倉紅、原木頁籤、釘子）＋**3D 豬圈 `pen3d.js`**（ES module，Three.js 0.160.0 鎖版本 jsdelivr，MIT；豬由球／圓柱／圓錐組成朝 +x，`PEN3D.attach(#pen)`＋`update({bigAt,smallAt,…})`，按踏板的豬去踏板踩、飼料從管子掉進食槽，都不按時食槽空的；可左右拖曳；載入成功觸發 `pen3d-ready`，`#pen.has3d` 隱藏 SVG）。載入失敗／沒有 WebGL／列印時用 2D SVG 豬圈（`penHTML()`／`pigSVG()`）。圖示是 `tools/make_icons.py` 自繪豬臉。
 
 ## AI（BYOK）
 - `ai.js`：7 家 `callLLM`＋`geminiModelFix` 複製自 `政府補助認證產生器/shop-opening-checklist/ai.js`（正本改了這裡也要改）。金鑰存 `bps.ai`，只在這台瀏覽器。⚙「🤖 AI 設定」。
