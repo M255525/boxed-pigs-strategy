@@ -6,14 +6,22 @@
 - 本機預覽 port **8920**（`.claude/launch.json` 的 `boxed-pigs-strategy`）。visitor-badge `m255525.boxedpigsstrategy`（手冊 `.manual`）。
 - 尚未上線。上線後在這裡記網址與日期；改版要升 `service-worker.js` 的 `CACHE_NAME` 再 push。
 
-## 規則
-- （待補）計算規則、資料來源與查證日期、自訂門檻。改了 `data.js` 跑 `node tools/test_engine.mjs`。
+## 規則（`data.js`）
+- 模型：大豬（大廠）／小豬（小廠）各選「按踏板」（市場教育／研發／廣告）或「等」。收益：按的人付成本 cB／cS；市場餅 V 依三種情況的小豬份額 shBig（大豬按小豬等）、shSmall（小豬按大豬等）、shBoth（都按）分配，N 家小廠平分；都不按＝0（原本生意四格相同，不計入）。
+- `analyze()`：2×2 矩陣（key 第一字大豬、第二字小豬）、最佳回應、嚴格優勢、純策略奈許均衡、混合策略、帕雷托、重複刪去劣勢步驟 → 類型 `pig／reverse／both／none／multi／cycle`。經典數字 BASE＝教科書 ×10（PP 50,10／PW 40,40／WP 90,-10／WW 0,0）。
+- 9 個槓桿 `LEVERS` 的幅度是**自訂示意值**；`recommend()`、`nextSteps()` 是規則式。8 個範本全虛構，各對應一種結局（測試有鎖）。
+- 改了 `data.js` 跑 `node tools/test_engine.mjs`（含 4000 組亂數驗證均衡格真的互為最佳回應）。
+
+## 上下游
+- 上游 `fromImport()`：AI 電商競品分析系統匯出 JSON（`records[0].input.me/comps`，評論數最多的當大豬）、商業模式組合工作室歷史 JSON（`items[0].state.ctx.product`）、自己的備份。只取白名單欄位。
+- 下游 `toOgsm()／ogsmUrl()`：產生 `ogsm-strategy-planner/#s=j.<base64url JSON>`（OGSM 的不壓縮格式，OGSM 端 `sanitizePlan()` 再過濾，**OGSM 不用改**；id 要符合 `^[gska][a-z0-9]{1,12}$`）。OGSM 改了 `#s=` 格式或欄位時這裡要跟著改。其他下游只是連結卡片（`NEXT`）。
+- 自己的分享 `#s=<base64url {v:1,p,l}>`，開啟時先把原設定存到 `bps.prev`（⚙ 可復原）。
 
 ## 架構
-- localStorage 前綴 `bps.`：`state`、`tab`、`fold`、`fsize`、`warnSeen`、`marquee`。
+- localStorage 前綴 `bps.`：`state`（`{input,levers,guess,src}`）、`prev`、`tab`、`yKey`、`fold`、`fsize`、`warnSeen`、`marquee`。
 - 輸入只呼叫 `refresh()`，不重繪表單（焦點才不會跑掉）；欄位 change 時**只有數值真的被修正才重繪**，否則會吃掉使用者的下一次點擊。
 - 備份 JSON `app:'boxed-pigs-strategy'`。測試掛鉤 `window._tool`。
-- 畫風：（待設計）範本配色 `kraft` 只是起點；姊妹作的畫面要明顯不同。圖示由 `tools/make_icons.py` 產生。
+- 畫風：牧場木板告示牌（稻草底、穀倉紅、原木頁籤、釘子）＋程式自繪 SVG 豬圈（`penHTML()`／`pigSVG()`，依結局把豬移到踏板或食槽，`style.transform` 才有過場）。圖示是 `tools/make_icons.py` 自繪豬臉。
 
 ## AI（BYOK）
 - `ai.js`：7 家 `callLLM`＋`geminiModelFix` 複製自 `政府補助認證產生器/shop-opening-checklist/ai.js`（正本改了這裡也要改）。金鑰存 `bps.ai`，只在這台瀏覽器。⚙「🤖 AI 設定」。
@@ -23,5 +31,5 @@
 跑馬燈（工作區公告 GAS，滑鼠移入暫停，不可關）、⚙ 常用設定（收合式：資料／顯示／關於本工具）、首訪警語＋頁面入口、`manual.html#creator` 完整版（改 `tools/manual_body.html` 後跑 `python tools/build_manual.py`，創作者區塊從賞鳥地圖範本複製）、PWA、訪客計數器、列印浮水印。
 
 ## 測試
-- `node tools/test_engine.mjs`：（待補手算案例）＋亂數。
-- `python tools/e2e_bps.py [截圖資料夾]`（Playwright，自己在 port 8930 起伺服器）：標準配備（警語、跑馬燈、收合設定、關於本工具、大字、備份還原、SW、manifest、手冊創作者、列印浮水印、390px）＋主功能。
+- `node tools/test_engine.mjs`：經典數字、8 範本結局、混合策略手算（寵物鮮食 44.44%）、N 家平分、槓桿、OGSM 格式、分享、匯入、一句話、亂數。
+- `python tools/e2e_bps.py [截圖資料夾]`（Playwright，自己在 port 8930 起伺服器）：標準配備（警語、跑馬燈、收合設定、關於本工具、大字、備份還原、SW、manifest、手冊創作者、列印浮水印、390px）＋主功能（範本結局、一句話、貼回 AI、競品匯入、矩陣、地圖點擊、槓桿、OGSM 連結、分享連結、Markdown、備份還原）。

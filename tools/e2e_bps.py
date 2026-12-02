@@ -53,15 +53,78 @@ try:
         ok('大字', pg.evaluate("document.documentElement.dataset.fsize") == 'xl')
         pg.click('[data-fontsize=m]'); pg.click('[data-act=close]')
 
-        # ---------- 主功能（範本的範例，換成這個工具的功能測試） ----------
-        q = pg.locator('[data-f=qty]'); q.fill(''); q.type('3')
-        pg.fill('[data-f=price]', '200'); pg.fill('[data-f=discount]', '10')
-        ok('輸入時焦點還在', pg.evaluate("document.activeElement.dataset.f") == 'discount')
-        ok('結果即時更新', '540' in pg.inner_text('#result'), pg.inner_text('#result'))
-        pg.fill('[data-f=discount]', ''); pg.press('[data-f=discount]', 'Tab')
-        ok('空白欄位離開後整理回合法值', pg.input_value('[data-f=discount]') == '0')
+        # ---------- 主功能 ----------
+        ok('預設是經典智豬結構', '大豬按、小豬等' in pg.inner_text('#result'), pg.inner_text('#result'))
+        ok('豬圈有兩隻豬', pg.locator('#pigBig').count() == 1 and pg.locator('#pigSmall').count() == 1)
+        ok('大豬在踏板', 'press' in (pg.get_attribute('#pigBig', 'class') or ''))
+        q = pg.locator('[data-f=V]'); q.fill(''); q.type('120')
+        ok('輸入時焦點還在', pg.evaluate("document.activeElement.dataset.f") == 'V')
+        ok('結果即時更新（收益 120×40%）', '48' in pg.inner_text('#result'), pg.inner_text('#result'))
+        pg.fill('[data-f=shBig]', ''); pg.press('[data-f=shBig]', 'Tab')
+        ok('空白欄位離開後整理回合法值', pg.input_value('[data-f=shBig]') == '40')
         pg.reload(); pg.wait_for_timeout(400)
-        ok('重新整理後資料還在', pg.input_value('[data-f=qty]') == '3')
+        ok('重新整理後資料還在', pg.input_value('[data-f=V]') == '120')
+        # 範本：8 個各自的結局
+        want = {'tea':'大豬按、小豬等', 'veg':'都不按', 'course':'兩邊都按', 'gift':'小豬按、大豬等', 'pet':'兩個可能的結局'}
+        for k, w in want.items():
+            pg.click('[data-scn=%s]' % k); pg.wait_for_timeout(150)
+            ok('範本 %s → %s' % (k, w), w in pg.inner_text('#result'), pg.inner_text('#result'))
+        pg.click('[data-role=big]'); pg.wait_for_timeout(100)
+        ok('切換角色', pg.get_attribute('[data-role=big]', 'aria-pressed') == 'true')
+        pg.click('[data-scn=tea]')
+        # 一句話
+        pg.click('.more > summary'); pg.fill('#sentence', '我們是巷口小店，市場大概 200 萬，大廠廣告花 50 萬，附近 3 家同業')
+        pg.click('[data-act=parse]'); pg.wait_for_timeout(200)
+        ok('一句話規則解析', pg.input_value('[data-f=V]') == '200' and pg.input_value('[data-f=N]') == '3')
+        # 貼回 AI JSON
+        pg.click('.more > summary') if pg.locator('.more[open]').count() == 0 else None
+        pg.fill('#aiPaste', '好的：{"product":"測試品","V":300,"cB":40,"cS":30,"shBig":35,"shSmall":10,"shBoth":25,"N":2,"role":"small"}')
+        pg.click('[data-act=aiPasteApply]'); pg.wait_for_timeout(200)
+        ok('貼回 AI 回覆會標推測', pg.input_value('[data-f=V]') == '300' and '推測' in pg.inner_text('#guessTag'))
+        # 上游匯入：競品分析 JSON
+        eca = os.path.join(SHOTS, 'eca.json')
+        json.dump({'app':'ecommerce-competitor-analyzer', 'version':1, 'records':[{'input':{'me':{'name':'小農果乾', 'reviews':20}, 'comps':[{'name':'大廠果乾', 'reviews':900}]}}]}, open(eca, 'w', encoding='utf-8'), ensure_ascii=False)
+        if pg.locator('.more[open]').count() == 0: pg.click('.more > summary')
+        pg.set_input_files('#importFile', eca); pg.wait_for_timeout(300)
+        ok('從競品分析帶入大廠名稱', pg.input_value('[data-f=bigName]') == '大廠果乾' and pg.input_value('[data-f=product]') == '小農果乾')
+        pg.click('[data-scn=tea]')
+        # 收益矩陣
+        pg.click('[data-tab=matrix]')
+        ok('矩陣有一個均衡格', pg.locator('#panel-matrix td.cell.ne').count() == 1)
+        ok('矩陣數字', '50' in pg.inner_text('#panel-matrix') and '-10' in pg.inner_text('#panel-matrix'))
+        # 敏感度地圖
+        pg.click('[data-tab=map]')
+        ok('地圖 576 格', pg.locator('#panel-map svg.heat rect').count() == 576)
+        pg.locator('#panel-map svg.heat rect').nth(575).click(); pg.wait_for_timeout(200)
+        pg.click('[data-tab=game]')
+        ok('點地圖會套用數字', pg.input_value('[data-f=shBig]') != '40')
+        pg.click('[data-scn=tea]')
+        # 槓桿
+        pg.click('[data-tab=lever]')
+        ok('9 個槓桿', pg.locator('[data-lever]').count() == 9)
+        pg.check('[data-lever=fast]'); pg.wait_for_timeout(200)
+        ok('套用前後比較', '套用後' in pg.inner_text('#panel-lever') and pg.locator('#panel-lever table.mx').count() == 2)
+        # 建議與下游
+        pg.click('[data-tab=report]')
+        href = pg.get_attribute('a.nx.ogsm', 'href')
+        ok('OGSM 連結格式', href.startswith('https://m255525.github.io/ogsm-strategy-planner/#s=j.'))
+        og = json.loads(pg.evaluate("s => BPS.unb64url(s)", href.split('#s=j.')[1]))
+        ok('OGSM 帶入選的槓桿', og['strats'][0]['t'] == '快速跟隨', og)
+        ok('下游工具卡片', pg.locator('#panel-report a.nx').count() >= 3)
+        ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=BASE.rstrip('/'))
+        pg.click('[data-act=share]'); pg.wait_for_timeout(200)
+        link = pg.evaluate('navigator.clipboard.readText()')
+        ok('分享連結', '#s=' in link)
+        with pg.expect_download() as dl: pg.click('[data-act=md]')
+        mdp = os.path.join(SHOTS, 'r.md'); dl.value.save_as(mdp)
+        ok('Markdown 報告', '收益矩陣' in open(mdp, encoding='utf-8').read())
+        pg.click('[data-scn=veg]') if pg.locator('[data-scn=veg]').is_visible() else None
+        sp = ctx.new_page(); sp.goto(link); sp.wait_for_timeout(600)
+        if sp.locator('#modal.show').count(): sp.click('#modalBox [data-act=close]')
+        ok('開分享連結還原設定與槓桿', sp.evaluate("_tool.S.levers.join()") == 'fast' and '#s=' not in sp.url)
+        sp.close()
+        pg.reload(); pg.wait_for_timeout(400)
+        pg.click('[data-tab=game]')
 
         # 備份還原
         pg.click('[data-act=settings]')
@@ -69,16 +132,16 @@ try:
         with pg.expect_download() as dl: pg.click('[data-act=backup]')
         path = os.path.join(SHOTS, 'backup.json'); dl.value.save_as(path)
         j = json.load(open(path, encoding='utf-8'))
-        ok('備份檔格式', j.get('app') == 'boxed-pigs-strategy' and j['state']['input']['qty'] == 3)
+        ok('備份檔格式', j.get('app') == 'boxed-pigs-strategy' and j['state']['input']['V'] == 100 and j['state']['levers'] == ['fast'])
         pg.click('[data-act=wipe]'); pg.click('[data-act=wipeYes]')
-        ok('清除後回到預設', pg.input_value('[data-f=qty]') != '3')
+        ok('清除後回到預設', pg.input_value('[data-f=product]') == '')
         pg.click('[data-act=settings]')
         if pg.locator('#modalBox details[data-sec=data][open]').count() == 0: pg.click('#modalBox details[data-sec=data] > summary')
         pg.set_input_files('#restoreFile', path); pg.wait_for_timeout(300)
-        ok('從備份還原', pg.input_value('[data-f=qty]') == '3')
+        ok('從備份還原', pg.input_value('[data-f=product]') == '穀物奶茶')
 
         # ---------- AI（不連外，只測設定與複製提示詞） ----------
-        ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=BASE.rstrip('/'))
+        pg.click('[data-tab=report]')
         pg.click('[data-act=aiExplain]')
         ok('沒金鑰時提示去設定', '還沒有設定 AI 金鑰' in pg.inner_text('#aiOut'))
         pg.click('[data-act=aiCopy]'); pg.wait_for_timeout(200)

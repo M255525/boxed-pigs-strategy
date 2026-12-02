@@ -6,19 +6,22 @@
 <title>智豬賽局策略台・操作手冊</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2E2219;--sub:#7A6652;--bg:#F2EADB;--paper:#FFFCF5;--line:#DCCBAE;--main:#3B2A1E;--red:#B4322A;--accent:#255A5E}
+:root{--ink:#33231A;--sub:#7A6046;--bg:#EFE2BF;--paper:#FFF8E6;--line:#D4BC8A;--main:#8E2F22;--red:#A3271C;--accent:#4F7A2E;--wood:#7A4B2A}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;font-weight:500;font-size:17px;line-height:1.75}
 main{max-width:800px;margin:0 auto;padding:20px 16px 48px}
 h1,h2{font-family:'Noto Serif TC',serif;font-weight:900;line-height:1.35;color:var(--main)}
 h1{font-size:30px;margin:0 0 6px}
 h2{font-size:22px;margin:4px 0 8px}
-section{background:var(--paper);border-radius:14px;border:1.5px solid var(--line);padding:12px 18px 14px;margin-top:14px}
+section{background:var(--paper);border-radius:6px;border:3px solid var(--wood);box-shadow:0 3px 0 #5C3A1E;padding:12px 18px 14px;margin-top:16px}
 a{color:var(--accent);font-weight:700}
 li{margin:5px 0}
 ol,ul{padding-left:1.3em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#F3E4C0}
 .red{color:var(--red);font-weight:900}
-@media print{body{background:#fff}section{break-inside:avoid}}
+@media print{body{background:#fff}section{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -28,41 +31,87 @@ ol,ul{padding-left:1.3em}
 
 <section>
 <h2>這是什麼</h2>
-<p>智豬賽局：市場教育、研發、廣告該自己出錢還是搭便車？算收益矩陣與均衡，給大小廠改變賽局的策略</p>
+<p>市場教育、研發、品類廣告這類投入，做了之後<b>整個市場都受益</b>，不只出錢的人。那要自己出錢，還是等別人先做？</p>
+<p>這個工具用賽局理論裡的「智豬賽局」來想這件事：豬圈一頭有踏板、另一頭有食槽，按踏板的豬要先跑過去按，另一隻站在食槽旁先吃。結果常常是<b>大豬去按、小豬等著吃</b>。你把自己的情況填進去，工具會算出收益矩陣、雙方最可能的做法，以及怎麼改變遊戲規則。</p>
 </section>
 
 <section>
 <h2>怎麼用</h2>
 <ol>
-<li>（範本產生，請改寫）在「主功能」填入資料。</li>
-<li>結果會即時更新。</li>
-<li>可以按「🖨 列印」存成 PDF，每頁有浮水印。</li>
+<li><b>🐷 設定賽局</b>：先點一個範本（全部虛構）看看，或用「💬 一句話設定」描述你的情況。選「我們是小豬／大豬」，填入：
+  <ul>
+  <li><b>市場餅 V</b>：有人做市場教育後，多出來的總收益。</li>
+  <li><b>按踏板成本</b>：大廠、一家小廠各自做要花多少。</li>
+  <li><b>小豬份額</b>：三種情況下全部小廠能吃到幾 %（大豬按小豬等、小豬按大豬等、兩邊都按）。</li>
+  <li><b>小廠家數</b>：多家小廠會平分小豬的份額。</li>
+  </ul></li>
+<li>豬圈會依結果演出誰去按踏板，下方顯示結局與我方收益。</li>
+<li><b>📊 收益矩陣</b>：四種情況的收益、一步一步刪去劣勢策略、奈許均衡（★）、用機率看、小豬搭便車多拿多少。</li>
+<li><b>🗺 敏感度地圖</b>：成本與份額改變時結局會怎麼變；點任一格就把那組數字套用回設定。</li>
+<li><b>🔧 改變賽局</b>：9 個槓桿（利基卡位、快速跟隨、鎖住成果、設門檻、產業聯盟…），勾選後看「套用前 vs 套用後」。⭐ 是你這一方能出手的。</li>
+<li><b>📄 建議與下一步</b>：規則式策略建議、接到其他工具、分享連結、Markdown、列印／PDF、請 AI 寫給團隊看的說明。</li>
 </ol>
+</section>
+
+<section>
+<h2>結局有哪幾種</h2>
+<table>
+<tr><th>結局</th><th>意思</th></tr>
+<tr><td>大豬按、小豬等</td><td>典型的智豬結構：大廠出錢，小廠搭便車反而賺得多。</td></tr>
+<tr><td>小豬按、大豬等</td><td>大廠覺得不划算，小廠成本低、先開路有好處。</td></tr>
+<tr><td>兩邊都按</td><td>不投入就吃虧，變成正面競爭。</td></tr>
+<tr><td>都不按</td><td>誰先出錢都虧，新市場打不開，常需要聯合推廣或補助。</td></tr>
+<tr><td>兩個可能的結局</td><td>有兩種穩定的做法，看誰先表態、誰撐得久。</td></tr>
+<tr><td>沒有穩定結局</td><td>雙方會一直想換，只能用機率看。</td></tr>
+</table>
+</section>
+
+<section>
+<h2>上下游：和其他工具怎麼接</h2>
+<ul>
+<li><b>⬅ 從上游帶入</b>（「💬 一句話設定・📥 從其他工具帶入」→「📂 開啟 JSON 檔帶入」）：
+  <ul>
+  <li><a href="https://m255525.github.io/ecommerce-competitor-analyzer/" target="_blank" rel="noopener">AI 電商競品分析系統</a> 的「匯出 JSON」：帶入你的商品名稱，評論數最多的競品當作大豬（評論數只是銷量的粗略代理，請自己確認）。</li>
+  <li><a href="https://m255525.github.io/business-model-pattern-studio/" target="_blank" rel="noopener">商業模式組合工作室</a> 的歷史紀錄 JSON：帶入產品名稱。</li>
+  <li>檔案只在你的瀏覽器裡讀，只取名稱與評論數等少數欄位，不會上傳。</li>
+  </ul></li>
+<li><b>➡ 帶到下游</b>：
+  <ul>
+  <li><a href="https://m255525.github.io/ogsm-strategy-planner/" target="_blank" rel="noopener">OGSM 策略規劃表</a>：按「🧭 帶到 OGSM」會在新分頁打開一份 OGSM（O＝方向、G＝我方收益與搭便車份額或成本、S＝你勾的槓桿、M＝每條槓桿的衡量指標與第一個行動），數字標「推測」。在 OGSM 那邊存成自己的就能繼續編輯。沒勾槓桿時自動挑對你最有利的兩條。</li>
+  <li>依結局推薦：品牌命名與商標初篩、會員點數制度設計、新品開發系統化工作坊、商業模式組合工作室、商業策略工作室、開店選址評估、我的第一家店開店經營模擬。</li>
+  </ul></li>
+</ul>
+</section>
+
+<section>
+<h2>🤖 AI（選用）</h2>
+<ul>
+<li>到 ⚙ 常用設定 →「🤖 AI 設定」選 AI 服務（Gemini、OpenAI、Claude、OpenRouter、Grok、DeepSeek 或自訂端點），貼上你自己的 API 金鑰，按「測試連線」。金鑰只存在這台瀏覽器，按 AI 按鈕時直接傳給你選的服務，不會經過本站。</li>
+<li><b>請 AI 估數字</b>：用一句話描述情況，AI 推估各欄數字，套用後標示「含 AI 推測數字」，請逐一確認。</li>
+<li><b>請 AI 寫說明</b>：把規則算好的結局寫成給團隊看的白話說明。</li>
+<li>沒有金鑰也可以按「📋 複製提示詞」貼到任何 AI，再把回覆貼回工具。</li>
+<li>結局、均衡與建議一律由工具的規則決定，AI 不改數字。</li>
+</ul>
 </section>
 
 <section>
 <h2>常用設定與備份</h2>
 <ul>
-<li><b>⚙ 常用設定 → 資料</b>：下載備份檔、從備份檔還原、清除全部資料。換電腦或手機前先下載備份。</li>
+<li><b>⚙ 常用設定 → 資料</b>：下載備份檔、從備份檔還原、復原開分享連結前的設定、清除全部資料。</li>
 <li><b>⚙ 常用設定 → 顯示</b>：標準字／大字。</li>
+<li><b>🔗 分享連結</b>只包含設定與勾選的槓桿；對方打開後會載入到他的瀏覽器。</li>
 <li><b>📲 加入主畫面</b>：可以像 App 一樣從手機桌面打開，沒有網路也能用。</li>
 </ul>
 </section>
 
 <section>
-<h2>🤖 AI 解說</h2>
-<ul>
-<li>到 ⚙ 常用設定 →「🤖 AI 設定」選 AI 服務（Gemini、OpenAI、Claude、OpenRouter、Grok、DeepSeek 或自訂端點），貼上你自己的 API 金鑰，按「測試連線」。</li>
-<li>金鑰只存在這台瀏覽器，按 AI 按鈕時直接傳給你選的服務，不會經過本站。</li>
-<li>沒有金鑰也可以按「📋 複製提示詞」，貼到任何 AI 使用。</li>
-<li>AI 只負責解說，數字一律以工具規則算出來的為準。</li>
-</ul>
-</section>
-
-<section>
-<h2>使用警語</h2>
+<h2>使用警語與出處</h2>
 <ul>
 <li>本工具以賽局理論做策略推演，數字為使用者假設或推測值，結果僅供思考與教學參考，不構成投資或經營保證。</li>
+<li>結局（均衡）與建議由工具規則計算；槓桿的影響幅度是自訂的示意值，不是實證數據。</li>
+<li>範本情境、公司與品牌名稱全部虛構。</li>
+<li>「智豬賽局」（Boxed Pigs game）是賽局理論的公開概念，常見於經濟學與管理學教科書；本工具的說明、範例與槓桿清單為自行撰寫，未引用特定書籍的內容。</li>
+<li>本工具為非官方工具，與文中提到的 AI 服務（Google Gemini、OpenAI、Anthropic Claude、OpenRouter、xAI Grok、DeepSeek）無隸屬或合作關係；各名稱為其所有者的商標。</li>
 <li>資料只存在這台裝置的瀏覽器，不會上傳。</li>
 </ul>
 </section>
