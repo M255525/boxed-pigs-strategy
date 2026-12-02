@@ -4,7 +4,7 @@
 
 - 純靜態：`index.html`（CSS）＋`data.js`（計算引擎 `window.BPS`，node 可 require）＋`app.js`（畫面）＋`watermark.js`（`TOOL_WATERMARK` 馬克老師浮水印，列印用）＋`manual.html`＋PWA。
 - 本機預覽 port **8920**（`.claude/launch.json` 的 `boxed-pigs-strategy`）。visitor-badge `m255525.boxedpigsstrategy`（手冊 `.manual`）。
-- 尚未上線。上線後在這裡記網址與日期；改版要升 `service-worker.js` 的 `CACHE_NAME` 再 push。
+- **2026-12-02 已上線** <https://m255525.github.io/boxed-pigs-strategy/>（`publish.mjs`：建 repo＋push → 開 Pages → 補 master 部署規則 → workflow_dispatch）。程式牆 `REPO_META`、github-dashboard、AI 工具導航已登記。改版後升 `service-worker.js` 的 `CACHE_NAME` 再 push。
 
 ## 規則（`data.js`）
 - 模型：大豬（大廠）／小豬（小廠）各選「按踏板」（市場教育／研發／廣告）或「等」。收益：按的人付成本 cB／cS；市場餅 V 依三種情況的小豬份額 shBig（大豬按小豬等）、shSmall（小豬按大豬等）、shBoth（都按）分配，N 家小廠平分；都不按＝0（原本生意四格相同，不計入）。
